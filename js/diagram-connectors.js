@@ -67,15 +67,31 @@ window.DL = window.DL || {};
       const seg = document.createElement('div');
       seg.className = 'conn-seg' + (dashed ? ' dashed' : '');
       const horizontal = w >= h;
-      seg.style.left = x + 'px';
-      seg.style.top = y + 'px';
-      seg.style.width = Math.max(w, 1.6) + 'px';
-      seg.style.height = Math.max(h, 1.6) + 'px';
       if (dashed) {
-        seg.style.backgroundImage = horizontal
-          ? 'repeating-linear-gradient(to right, #5a6b8c 0 4px, transparent 4px 8px)'
-          : 'repeating-linear-gradient(to bottom, #5a6b8c 0 4px, transparent 4px 8px)';
-        seg.style.backgroundColor = 'transparent';
+        // Dashed lines use a dashed border instead of a
+        // repeating-linear-gradient background: html2canvas (used for the
+        // PNG copy/download export) does not paint repeating gradients,
+        // so dashes showed in the viewer but vanished from exported images.
+        // Border-style dashed renders in both.
+        seg.style.background = 'transparent';
+        if (horizontal) {
+          seg.style.left = x + 'px';
+          seg.style.top = (y + h / 2 - 1) + 'px';
+          seg.style.width = Math.max(w, 1.6) + 'px';
+          seg.style.height = '0px';
+          seg.style.borderTop = '2px dashed #5a6b8c';
+        } else {
+          seg.style.left = (x + w / 2 - 1) + 'px';
+          seg.style.top = y + 'px';
+          seg.style.width = '0px';
+          seg.style.height = Math.max(h, 1.6) + 'px';
+          seg.style.borderLeft = '2px dashed #5a6b8c';
+        }
+      } else {
+        seg.style.left = x + 'px';
+        seg.style.top = y + 'px';
+        seg.style.width = Math.max(w, 1.6) + 'px';
+        seg.style.height = Math.max(h, 1.6) + 'px';
       }
       wrap.appendChild(seg);
     }
