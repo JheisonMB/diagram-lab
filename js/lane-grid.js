@@ -91,8 +91,17 @@ window.DL = window.DL || {};
       });
     });
 
+    // A lane only needs the wide column when it actually lays boxes out
+    // side by side: an item with 2+ children, or a same-lane fan-out
+    // group. A single child renders full-width (1fr) in its own row, so
+    // lanes like "Componentes Locales" (one single-child parent) stay
+    // narrow instead of forcing a 320px minimum for empty space.
+    const needsWide = (lane, li) => {
+      if (fanoutAfter.has(li)) return true;
+      return (lane.items || []).some((item) => (item.children || []).length >= 2);
+    };
     const columns = lanes
-      .map((lane, li) => (((lane.items || []).some(hasChildren) || fanoutAfter.has(li)) ? 'minmax(320px, 1.45fr)' : 'minmax(205px, 1fr)'))
+      .map((lane, li) => (needsWide(lane, li) ? 'minmax(320px, 1.45fr)' : 'minmax(205px, 1fr)'))
       .join(' ');
 
     function buildRowHtml(parentKey, children, li, posStyle, renderFn) {
